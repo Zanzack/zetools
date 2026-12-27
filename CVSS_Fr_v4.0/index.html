@@ -60,6 +60,10 @@ button[data-v="?"][aria-pressed="true"]{background:#f59e0b;border-color:#f59e0b;
 .metrique.facultative button[data-v="?"][aria-pressed="true"]{background:#fdf0d5;border-color:#fde3b0;color:#5c4a1f}
 td{padding:.15rem .8rem .15rem 0;vertical-align:top}
 .note{font-size:.85rem;margin:0 0 .4rem}
+#detail{width:100%}
+#detail th{text-align:left;padding:.15rem .8rem .15rem 0}
+#detail th:last-child{width:60%}
+#detail textarea{display:block;width:100%;font:inherit;padding:.2rem .35rem;border:1px solid var(--bord);border-radius:.3rem;background:var(--carte);color:var(--texte);resize:vertical}
 code{overflow-wrap:anywhere}
 .metrique{margin:0 0 .65rem}
 .nom{font-weight:600;font-size:.9rem}
@@ -95,7 +99,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
     <p><button id="exemple" type="button">Charger un exemple</button></p>
   </details>
 </main>
-<footer>Version 15 du 27/12/2026 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
+<footer>Version 17 du 27/12/2026 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
 <script>
 // Copyright FIRST, Red Hat, and contributors
 // SPDX-License-Identifier: BSD-2-Clause
@@ -909,8 +913,9 @@ const CODES = Object.keys(expectedMetricOrder);
 const DEFAUT = {AV:"N",AC:"L",AT:"N",PR:"N",UI:"N",VC:"N",VI:"N",VA:"N",SC:"N",SI:"N",SA:"N"};
 const OBLIGATOIRES = Object.keys(DEFAUT);
 let choix = {};
+let preuves = {}; // preuves modifiées par l'utilisateur, par métrique et valeur
 // "?" = à préciser (pas encore examiné), "X" = non défini au sens CVSS. Seules les métriques de base bloquent le score.
-const raz = () => CODES.forEach(c => choix[c] = "?");
+const raz = () => { preuves = {}; CODES.forEach(c => choix[c] = "?"); };
 const restantes = () => OBLIGATOIRES.filter(c => choix[c] === "?");
 const vecteur = () => "CVSS:4.0/" + CODES.filter(c => choix[c] !== "X" && choix[c] !== "?").map(c => c + ":" + choix[c]).join("/");
 
@@ -948,12 +953,28 @@ const COULEURS = {Aucune:"#6b7280",Faible:"#2e7d32",Moyenne:"#b26a00",Élevée:"
 
 function detail(mv) {
   const metriques = SECTIONS.flatMap(s => s.groupes.flatMap(([groupe, liste]) => liste.map(m => [groupe, ...m])));
-  const ajouter = (a, b) => { const l = el("tr"); l.append(el("td", a), el("td", b)); $("detail").append(l); };
-  $("detail").replaceChildren();
+  const ajouter = (a, b, cle) => {
+    const l = el("tr"), p = el("td");
+    if (cle) {
+      const t = el("textarea");
+      t.rows = 2;
+      t.value = preuves[cle] ?? "";
+      t.placeholder = "À renseigner";
+      t.setAttribute("aria-label", "Preuve : " + a);
+      t.oninput = () => preuves[cle] = t.value;
+      p.append(t);
+    }
+    l.append(el("td", a), el("td", b), p);
+    $("detail").append(l);
+  };
+  const entete = el("tr");
+  entete.append(el("th", "Métrique"), el("th", "Valeur"), el("th", "Cause / preuve"));
+  $("detail").replaceChildren(entete);
   for (const [groupe, code, nom, , libelles] of metriques) {
     if (choix[code] === "X" || (choix[code] === "?" && !(code in DEFAUT))) continue;
     const contexte = groupe.includes("vulnérable") ? " (système vulnérable)" : groupe.includes("subséquents") ? " (systèmes subséquents)" : "";
-    ajouter(nom + contexte, choix[code] === "?" ? "À préciser" : libelles[choix[code]]);
+    const v = choix[code];
+    ajouter(code + " – " + nom + contexte, v === "?" ? "À préciser" : libelles[v], v === "?" ? null : code + ":" + v);
   }
   if (mv) ["Exploitabilité", "Complexité", "Impact système vulnérable", "Impact systèmes subséquents", "Exploitation", "Exigences de sécurité"]
     .forEach((nom, i) => ajouter("MacroVecteur – " + nom, ["Niveau élevé", "Niveau moyen", "Niveau faible", "Aucun"][mv[i]]));
@@ -1053,7 +1074,7 @@ for (const s of SECTIONS) {
 }
 
 $("raz").onclick = () => {
-  if ($("commentaire").value && !confirm("Effacer aussi la description ?")) return;
+  if (($("commentaire").value || Object.keys(preuves).length) && !confirm("Effacer aussi la description et les preuves ?")) return;
   $("commentaire").value = "";
   raz();
   afficher();
