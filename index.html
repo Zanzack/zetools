@@ -888,7 +888,7 @@ const mod = (liste, extra) => liste.map(([c,n,a,v]) => ["M"+c, n+" (modifié)", 
 const SECTIONS = [
   {titre:"Métriques de base", ouvert:true, groupes:[["Exploitabilité",BASE],["Impact sur le système vulnérable",VULN],["Impact sur les systèmes subséquents",SUB]]},
   {titre:"Métrique de menace", groupes:[["Menace",[["E","Maturité de l'exploit","Niveau de maturité et de disponibilité des méthodes d'exploitation. Non défini équivaut à « Attaqué » (cas le plus défavorable).",{...X,A:"Attaqué (A)",P:"Preuve de concept (P)",U:"Non signalé (U)"}]]]]},
-  {titre:"Métriques environnementales", groupes:[
+  {titre:"Métriques environnementales (contexte du client) : à remplir avec son aide", groupes:[
     ["Exigences de sécurité",[["CR","Exigence de confidentialité","Importance de la confidentialité des données. Non défini équivaut à Élevée.",EXIG],["IR","Exigence d'intégrité","Importance de l'intégrité des données. Non défini équivaut à Élevée.",EXIG],["AR","Exigence de disponibilité","Importance de la disponibilité du système et des services. Non défini équivaut à Élevée.",EXIG]]],
     ["Exploitabilité modifiée",mod(BASE)],
     ["Impact modifié : système vulnérable",mod(VULN)],
@@ -1022,7 +1022,7 @@ for (const s of SECTIONS) {
   d.open = !!s.ouvert;
   if (s.horsCalcul) d.className = "hors-calcul";
   d.append(el("summary", s.titre));
-  if (s.titre === "Métriques environnementales") d.firstChild.title = "Adapte le score à un contexte réel : à remplir avec le propriétaire du système ou le client.";
+  if (s.titre === "Métriques environnementales (contexte du client) : à remplir avec son aide") d.firstChild.title = "Adapte le score à un contexte réel : à remplir avec le propriétaire du système ou le client.";
   for (const [titre, metriques] of s.groupes) {
     d.append(el("h2", titre));
     const bulle = titre.includes("subséquents") ? BULLES.subsequents : titre === "Menace" ? BULLES.menace : BULLES_TITRES[titre] || "";
