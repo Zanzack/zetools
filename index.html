@@ -38,7 +38,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--fond);color:var(--texte);line-height:1.55}
 header{position:sticky;top:0;background:var(--carte);border-bottom:1px solid var(--bord);padding:.35rem 1cm;z-index:2}
-h1{font-size:1rem;margin:0 0 .25rem}
+h1{font-size:1rem;font-weight:400;margin:0 0 .25rem}
+.init{font-weight:800;font-size:calc(1em + 1pt)}
 .ligne{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 #score{font-weight:700;font-size:1.1rem;color:#fff;border-radius:.4rem;padding:.3rem .8rem;background:#6b7280}
 #vecteur{flex:1;min-width:16rem;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;padding:.45rem;border:1px solid var(--bord);border-radius:.4rem;background:var(--fond);color:var(--texte)}
@@ -51,6 +52,7 @@ summary{cursor:pointer;font-weight:700;font-size:18px;padding:.35rem 0}
 h2{font-size:1.1rem;color:#fff;background:var(--accent);border-radius:.3rem;margin:.6rem 0 .4rem;padding:.25rem .5rem}
 .hors-calcul>summary{color:#fff;background:#6b7280;border-radius:.3rem;margin:.3rem 0;padding:.35rem .5rem}
 .hors-calcul h2{background:#6b7280}
+.complement{font-weight:400}
 .aidable{cursor:help}
 button[data-v="?"][aria-pressed="true"]{background:#f59e0b;border-color:#f59e0b;color:#000}
 .metrique.a-definir{border-left:4px solid #f59e0b;padding-left:.5rem}
@@ -70,7 +72,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
 <body>
 <header>
   <a href="../index.html">← ZeTools</a>
-  <h1>Calculateur CVSS v4.0</h1>
+  <h1>Calculateur <span class="init">C</span>ommon <span class="init">V</span>ulnerability <span class="init">S</span>coring <span class="init">S</span>ystem (CVSS) v4.0</h1>
   <div class="ligne">
     <span id="score" aria-live="polite"></span>
     <input id="vecteur" aria-label="Vecteur CVSS" spellcheck="false">
@@ -888,7 +890,7 @@ const mod = (liste, extra) => liste.map(([c,n,a,v]) => ["M"+c, n+" (modifié)", 
 const SECTIONS = [
   {titre:"Métriques de base", ouvert:true, groupes:[["Exploitabilité",BASE],["Impact sur le système vulnérable",VULN],["Impact sur les systèmes subséquents",SUB]]},
   {titre:"Métrique de menace", groupes:[["Menace",[["E","Maturité de l'exploit","Niveau de maturité et de disponibilité des méthodes d'exploitation. Non défini équivaut à « Attaqué » (cas le plus défavorable).",{...X,A:"Attaqué (A)",P:"Preuve de concept (P)",U:"Non signalé (U)"}]]]]},
-  {titre:"Métriques environnementales (contexte du client) : à remplir avec son aide", groupes:[
+  {titre:"Métriques environnementales", complement:" (contexte du client : à remplir avec son aide)", groupes:[
     ["Exigences de sécurité",[["CR","Exigence de confidentialité","Importance de la confidentialité des données. Non défini équivaut à Élevée.",EXIG],["IR","Exigence d'intégrité","Importance de l'intégrité des données. Non défini équivaut à Élevée.",EXIG],["AR","Exigence de disponibilité","Importance de la disponibilité du système et des services. Non défini équivaut à Élevée.",EXIG]]],
     ["Exploitabilité modifiée",mod(BASE)],
     ["Impact modifié : système vulnérable",mod(VULN)],
@@ -1022,7 +1024,8 @@ for (const s of SECTIONS) {
   d.open = !!s.ouvert;
   if (s.horsCalcul) d.className = "hors-calcul";
   d.append(el("summary", s.titre));
-  if (s.titre === "Métriques environnementales (contexte du client) : à remplir avec son aide") d.firstChild.title = "Adapte le score à un contexte réel : à remplir avec le propriétaire du système ou le client.";
+  if (s.complement) d.firstChild.append(el("span", s.complement, "complement"));
+  if (s.titre === "Métriques environnementales") d.firstChild.title = "Adapte le score à un contexte réel : à remplir avec le propriétaire du système ou le client.";
   for (const [titre, metriques] of s.groupes) {
     d.append(el("h2", titre));
     const bulle = titre.includes("subséquents") ? BULLES.subsequents : titre === "Menace" ? BULLES.menace : BULLES_TITRES[titre] || "";
