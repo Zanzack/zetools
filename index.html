@@ -45,10 +45,12 @@ h1{font-size:1rem;margin:0 0 .25rem}
 button{font:inherit;font-size:.85rem;border:1px solid var(--bord);background:var(--carte);color:var(--texte);border-radius:.35rem;padding:.3rem .65rem;cursor:pointer}
 button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 #message{color:#c0392b;font-size:.85rem;min-height:1.1em}
-main{max-width:62rem;margin:0 auto;padding:.4rem}
+main{margin:0;padding:.4rem}
 details{background:var(--carte);border:1px solid var(--bord);border-radius:.5rem;margin-bottom:.4rem;padding:0 .5rem}
 summary{cursor:pointer;font-weight:700;padding:.35rem 0}
 h2{font-size:1.1rem;color:#fff;background:var(--accent);border-radius:.3rem;margin:.6rem 0 .4rem;padding:.25rem .5rem}
+.hors-calcul>summary{color:#fff;background:#6b7280;border-radius:.3rem;margin:.3rem 0;padding:.35rem .5rem}
+.hors-calcul h2{background:#6b7280}
 .note{font-size:.85rem;margin:0 0 .4rem}
 code{overflow-wrap:anywhere}
 .metrique{margin:0 0 .4rem}
@@ -887,7 +889,7 @@ const SECTIONS = [
     ["Impact modifié : système vulnérable",mod(VULN)],
     ["Impact modifié : systèmes subséquents",mod(SUB,{SI:{S:"Sûreté des personnes (S)"},SA:{S:"Sûreté des personnes (S)"}})]
   ]},
-  {titre:"Métriques supplémentaires (sans effet sur le score)", groupes:[["Contexte",[
+  {titre:"Métriques supplémentaires (sans effet sur le score)", horsCalcul:true, groupes:[["Contexte",[
     ["S","Sûreté","Risque physique ou matériel lié à l'exploitation de la vulnérabilité.",{...X,N:"Négligeable (N)",P:"Présent (P)"}],
     ["AU","Automatisable","L'attaque peut être automatisée à grande échelle.",{...X,N:"Non (N)",Y:"Oui (Y)"}],
     ["R","Récupération","Capacité du système à récupérer après l'exploitation de la vulnérabilité.",{...X,A:"Automatique (A)",U:"Par l'utilisateur (U)",I:"Irrécupérable (I)"}],
@@ -964,20 +966,31 @@ function el(tag, texte, classe) {
   return e;
 }
 
+const DEFS = {"AV": {"N": "À distance, y compris depuis Internet.", "A": "Réseau voisin : Wi-Fi, Bluetooth, sous-réseau, VPN.", "L": "Console, SSH, ou fichier piégé ouvert par un utilisateur.", "P": "Accès physique à la machine."}, "AC": {"L": "Rien à contourner.", "H": "Protection à contourner (ASLR, DEP) ou secret à obtenir."}, "AT": {"N": "Aucune condition particulière.", "P": "Condition requise (ex. situation de compétition)."}, "PR": {"N": "Sans authentification.", "L": "Compte utilisateur simple.", "H": "Compte administrateur ou équivalent."}, "UI": {"N": "Aucune.", "P": "Involontaire (ex. visiter une page).", "A": "Action volontaire ou contournement d'une alerte."}, "E": {"X": "Pas de renseignement fiable : traité comme Attaqué.", "A": "Attaques connues ou outils disponibles.", "P": "Preuve de concept publique seulement.", "U": "Aucune preuve de concept ni attaque connue."}, "CR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Élevée).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "IR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Élevée).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "AR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Élevée).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "S": {"X": "Non évalué.", "N": "Négligeable (IEC 61508).", "P": "Blessures possibles ou pire (IEC 61508)."}, "AU": {"X": "Non évalué.", "N": "Pas entièrement automatisable.", "Y": "Automatisable (ex. ver)."}, "R": {"X": "Non évalué.", "A": "Rétablissement automatique.", "U": "Intervention manuelle requise.", "I": "Irrécupérable par l'utilisateur."}, "V": {"X": "Non évalué.", "D": "Peu de ressources (ex. client mail).", "C": "Beaucoup de ressources (ex. serveur mail)."}, "RE": {"X": "Non évalué.", "L": "Configuration ou contournement simple.", "M": "Mise à jour simple, peu d'impact.", "H": "Lourd, interruption planifiée."}, "U": {"X": "Non évalué.", "Clear": "Aucune urgence (information).", "Green": "Urgence réduite.", "Amber": "Urgence modérée.", "Red": "Urgence maximale."}, "VC": {"H": "Toutes les données, ou des données critiques, sont divulguées.", "L": "Accès partiel, sans conséquence grave.", "N": "Aucun impact."}, "VI": {"H": "Toutes les données, ou des données critiques, sont modifiables.", "L": "Modification limitée, sans conséquence grave.", "N": "Aucun impact."}, "VA": {"H": "Service indisponible, ou perte aux conséquences graves.", "L": "Service dégradé ou interrompu en partie.", "N": "Aucun impact."}, "SC": {"H": "Toutes les données, ou des données critiques, sont divulguées.", "L": "Accès partiel, sans conséquence grave.", "N": "Aucun impact."}, "SI": {"H": "Toutes les données, ou des données critiques, sont modifiables.", "L": "Modification limitée, sans conséquence grave.", "N": "Aucun impact."}, "SA": {"H": "Service indisponible, ou perte aux conséquences graves.", "L": "Service dégradé ou interrompu en partie.", "N": "Aucun impact."}};
+function definition(code, v) {
+  if (code === "MSI" && v === "S") return "Intégrité : risque de blessure grave ou pire.";
+  if (code === "MSA" && v === "S") return "Disponibilité : risque de blessure grave ou pire.";
+  if (code in DEFS) return DEFS[code][v];
+  return v === "X" ? "Non défini : la valeur de base est conservée." : DEFS[code.slice(1)][v];
+}
+
 for (const s of SECTIONS) {
   const d = el("details");
   d.open = !!s.ouvert;
+  if (s.horsCalcul) d.className = "hors-calcul";
   d.append(el("summary", s.titre));
   for (const [titre, metriques] of s.groupes) {
     d.append(el("h2", titre));
     if (titre === "Impact sur les systèmes subséquents") d.append(el("p", "Systèmes secondaires : l'exploitation permet-elle de pivoter vers d'autres systèmes du réseau, ou de compromettre leur confidentialité, leur intégrité ou leur disponibilité ? Sinon : Aucun.", "note"));
     for (const [code, nom, aide, libelles] of metriques) {
       const bloc = el("div", "", "metrique");
+      bloc.title = aide;
       bloc.append(el("div", nom + " — " + code, "nom"), el("div", aide, "aide"));
       const ligne = el("div", "", "ligne");
       for (const v of expectedMetricOrder[code]) {
         const b = el("button", libelles[v]);
         b.type = "button";
+        b.title = definition(code, v);
         b.dataset.c = code;
         b.dataset.v = v;
         b.onclick = () => { choix[code] = v; afficher(); };
