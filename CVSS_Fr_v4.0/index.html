@@ -79,7 +79,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
   <h1>Calculateur <span class="init">C</span>ommon <span class="init">V</span>ulnerability <span class="init">S</span>coring <span class="init">S</span>ystem (CVSS) v4.0</h1>
   <div class="ligne">
     <span id="score" aria-live="polite"></span>
-    <input id="vecteur" aria-label="Vecteur CVSS" spellcheck="false">
+    <input id="vecteur" autocomplete="off" aria-label="Vecteur CVSS" spellcheck="false">
     <button id="copier" type="button">Copier</button>
     <button id="rapport" type="button">Copier avec description</button>
     <button id="raz" type="button">Réinitialiser</button>
@@ -90,7 +90,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
 <main>
   <details>
     <summary>Description de la vulnérabilité</summary>
-    <textarea id="commentaire" rows="3" aria-label="Description de la vulnérabilité" placeholder="CVE, actif concerné, justification…"></textarea>
+    <textarea id="commentaire" autocomplete="off" rows="3" aria-label="Description de la vulnérabilité" placeholder="CVE, actif concerné, justification…"></textarea>
   </details>
   <div id="formulaire"></div>
   <details>
@@ -99,7 +99,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
     <p><button id="exemple" type="button">Charger un exemple</button></p>
   </details>
 </main>
-<footer>Version 17 du 27/12/2026 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
+<footer>Version 18 du 27/12/2026 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
 <script>
 // Copyright FIRST, Red Hat, and contributors
 // SPDX-License-Identifier: BSD-2-Clause
@@ -1001,7 +1001,6 @@ function afficher() {
   $("message").textContent = "";
   document.querySelectorAll("button[data-c]").forEach(b => b.setAttribute("aria-pressed", choix[b.dataset.c] === b.dataset.v));
   document.querySelectorAll(".metrique").forEach(m => m.classList.toggle("a-definir", choix[m.dataset.c] === "?"));
-  history.replaceState(null, "", n ? location.pathname + location.search : "#" + vecteur());
 }
 
 function charger(texte) {
@@ -1100,10 +1099,11 @@ $("copier").onclick = async () => {
   try { await navigator.clipboard.writeText(vecteur()); $("message").textContent = "Vecteur copié."; }
   catch (e) { $("vecteur").select(); $("message").textContent = "Copie impossible : utilisez Ctrl+C."; }
 };
-window.addEventListener("hashchange", () => charger(location.hash));
 
 raz();
-if (location.hash) { const h = location.hash; afficher(); charger(h); } else afficher();
+// ouverture toujours vierge : un ancien vecteur resté dans l'adresse est retiré
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+afficher();
 
 </script>
 </body>
