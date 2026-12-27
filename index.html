@@ -54,6 +54,8 @@ h2{font-size:1.1rem;color:#fff;background:var(--accent);border-radius:.3rem;marg
 .aidable{cursor:help}
 button[data-v="?"][aria-pressed="true"]{background:#f59e0b;border-color:#f59e0b;color:#000}
 .metrique.a-definir{border-left:4px solid #f59e0b;padding-left:.5rem}
+.metrique.facultative.a-definir{border-left-color:#fde3b0}
+.metrique.facultative button[data-v="?"][aria-pressed="true"]{background:#fdf0d5;border-color:#fde3b0;color:#5c4a1f}
 td{padding:.15rem .8rem .15rem 0;vertical-align:top}
 .note{font-size:.85rem;margin:0 0 .4rem}
 code{overflow-wrap:anywhere}
@@ -905,8 +907,8 @@ const CODES = Object.keys(expectedMetricOrder);
 const DEFAUT = {AV:"N",AC:"L",AT:"N",PR:"N",UI:"N",VC:"N",VI:"N",VA:"N",SC:"N",SI:"N",SA:"N"};
 const OBLIGATOIRES = Object.keys(DEFAUT);
 let choix = {};
-// "?" = à préciser (métriques de base pas encore examinées), "X" = non défini au sens CVSS
-const raz = () => CODES.forEach(c => choix[c] = c in DEFAUT ? "?" : "X");
+// "?" = à préciser (pas encore examiné), "X" = non défini au sens CVSS. Seules les métriques de base bloquent le score.
+const raz = () => CODES.forEach(c => choix[c] = "?");
 const restantes = () => OBLIGATOIRES.filter(c => choix[c] === "?");
 const vecteur = () => "CVSS:4.0/" + CODES.filter(c => choix[c] !== "X" && choix[c] !== "?").map(c => c + ":" + choix[c]).join("/");
 
@@ -947,7 +949,7 @@ function detail(mv) {
   const ajouter = (a, b) => { const l = el("tr"); l.append(el("td", a), el("td", b)); $("detail").append(l); };
   $("detail").replaceChildren();
   for (const [groupe, code, nom, , libelles] of metriques) {
-    if (choix[code] === "X") continue;
+    if (choix[code] === "X" || (choix[code] === "?" && !(code in DEFAUT))) continue;
     const contexte = groupe.includes("vulnérable") ? " (système vulnérable)" : groupe.includes("subséquents") ? " (systèmes subséquents)" : "";
     ajouter(nom + contexte, choix[code] === "?" ? "À préciser" : libelles[choix[code]]);
   }
@@ -964,7 +966,8 @@ function afficher() {
     $("macro").textContent = "Le score s'affiche quand les " + OBLIGATOIRES.length + " métriques de base sont précisées.";
     detail(null);
   } else {
-    const r = calculer(choix);
+    // hors base, un point non examiné est calculé comme "Non défini"
+    const r = calculer(Object.fromEntries(CODES.map(c => [c, choix[c] === "?" ? "X" : choix[c]])));
     $("score").textContent = r.type + " : " + r.score.toFixed(1) + " – " + r.severite;
     $("score").style.background = COULEURS[r.severite];
     $("score").style.color = "#fff";
@@ -1005,27 +1008,32 @@ function definition(code, v) {
   return v === "X" ? "Non défini : la valeur de base est conservée." : DEFS[code.slice(1)][v];
 }
 
+const BULLES_TITRES = {"Exploitabilité": "Est-il facile d'attaquer ? Accès, complexité, conditions, droits et intervention d'un utilisateur.", "Impact sur le système vulnérable": "Dégâts sur le composant qui contient la faille : confidentialité, intégrité, disponibilité.", "Exigences de sécurité": "Ce qui compte pour cet actif. Plus l'exigence est forte, plus l'impact correspondant pèse.", "Exploitabilité modifiée": "Corrige l'exploitabilité selon votre contexte (pare-feu, segmentation, MFA).", "Impact modifié : système vulnérable": "Corrige l'impact sur le composant vulnérable selon votre contexte (chiffrement, sauvegardes, redondance).", "Contexte": "Informations pour prioriser le traitement, sans effet sur le score."};
 const BULLES = {
   subsequents: "Systèmes secondaires : l'exploitation permet-elle de pivoter vers d'autres systèmes du réseau, ou de compromettre leur confidentialité, leur intégrité ou leur disponibilité ? Sinon : Aucun.",
   menace: "La faille est-elle réellement exploitée aujourd'hui ? Vérifiez les sources de menace : attaques signalées, outils disponibles, preuve de concept. Sans information : Non défini."
 };
+
+const DEF_METRIQUE = {"AV": "Plus l'attaque est possible de loin, plus les attaquants potentiels sont nombreux et le score élevé.", "AC": "Effort pour contourner les protections existantes. Plus il est faible, plus le score est élevé.", "AT": "Prérequis liés au déploiement, que l'attaquant ne maîtrise pas entièrement.", "PR": "Niveau de droits à détenir avant de pouvoir attaquer.", "UI": "Rôle d'une personne autre que l'attaquant dans la réussite de l'attaque.", "E": "État réel de la menace à la date de l'évaluation. À revoir régulièrement.", "S": "Danger pour les personnes (safety). Sans valeur, on ne peut pas conclure à l'absence de risque.", "AU": "L'attaque peut-elle être enchaînée sans intervention humaine sur de nombreuses cibles ?", "R": "Aptitude du système à retrouver son service après l'attaque.", "V": "Quantité de ressources gagnées en exploitant une seule cible.", "RE": "Travail nécessaire pour corriger ou contourner chez l'utilisateur.", "U": "Urgence annoncée par le fournisseur du produit.", "VC": "Confidentialité : seules les personnes autorisées accèdent aux informations. Concerne le système vulnérable.", "SC": "Confidentialité : seules les personnes autorisées accèdent aux informations. Concerne les autres systèmes touchés.", "VI": "Intégrité : les informations restent exactes et non altérées. Concerne le système vulnérable.", "SI": "Intégrité : les informations restent exactes et non altérées. Concerne les autres systèmes touchés.", "VA": "Disponibilité : le service répond quand on en a besoin. Concerne le système vulnérable.", "SA": "Disponibilité : le service répond quand on en a besoin. Concerne les autres systèmes touchés.", "CR": "Poids de la confidentialité pour l'actif concerné dans votre organisation.", "IR": "Poids de l'intégrité pour l'actif concerné dans votre organisation.", "AR": "Poids de la disponibilité pour l'actif concerné dans votre organisation."};
+const defMetrique = code => DEF_METRIQUE[code] || "Remplace la valeur de base " + code.slice(1) + " selon votre environnement. " + DEF_METRIQUE[code.slice(1)];
 
 for (const s of SECTIONS) {
   const d = el("details");
   d.open = !!s.ouvert;
   if (s.horsCalcul) d.className = "hors-calcul";
   d.append(el("summary", s.titre));
+  if (s.titre === "Métriques environnementales") d.firstChild.title = "Adapte le score à un contexte réel : à remplir avec le propriétaire du système ou le client.";
   for (const [titre, metriques] of s.groupes) {
     d.append(el("h2", titre));
-    const bulle = titre.includes("subséquents") ? BULLES.subsequents : titre === "Menace" ? BULLES.menace : "";
+    const bulle = titre.includes("subséquents") ? BULLES.subsequents : titre === "Menace" ? BULLES.menace : BULLES_TITRES[titre] || "";
     if (bulle) { const h = d.lastChild; h.title = bulle; h.textContent += " ⓘ"; h.className = "aidable"; }
     for (const [code, nom, aide, libelles] of metriques) {
-      const bloc = el("div", "", "metrique");
-      bloc.title = aide;
+      const bloc = el("div", "", code in DEFAUT ? "metrique" : "metrique facultative");
+      bloc.title = defMetrique(code);
       bloc.dataset.c = code;
       bloc.append(el("div", nom + " — " + code, "nom"), el("div", aide, "aide"));
       const ligne = el("div", "", "ligne");
-      for (const v of (code in DEFAUT ? ["?"] : []).concat(expectedMetricOrder[code])) {
+      for (const v of ["?"].concat(expectedMetricOrder[code])) {
         const b = el("button", v === "?" ? "À préciser" : libelles[v]);
         b.type = "button";
         b.title = definition(code, v);
