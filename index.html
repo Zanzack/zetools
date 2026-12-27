@@ -48,7 +48,9 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 main{max-width:62rem;margin:0 auto;padding:.4rem}
 details{background:var(--carte);border:1px solid var(--bord);border-radius:.5rem;margin-bottom:.4rem;padding:0 .5rem}
 summary{cursor:pointer;font-weight:700;padding:.35rem 0}
-h2{font-size:.9rem;color:var(--discret);border-bottom:1px solid var(--bord);margin:.3rem 0;padding-bottom:.1rem}
+h2{font-size:1.1rem;color:#fff;background:var(--accent);border-radius:.3rem;margin:.6rem 0 .4rem;padding:.25rem .5rem}
+.note{font-size:.85rem;margin:0 0 .4rem}
+code{overflow-wrap:anywhere}
 .metrique{margin:0 0 .4rem}
 .nom{font-weight:600;font-size:.9rem}
 .aide{color:var(--discret);font-size:.8rem;margin-bottom:.15rem}
@@ -77,8 +79,14 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
     <textarea id="commentaire" rows="3" aria-label="Commentaire" placeholder="CVE, actif concerné, justification…"></textarea>
   </details>
   <div id="formulaire"></div>
+  <details>
+    <summary>Exemple de notation</summary>
+    <p class="note"><code>CVSS:4.0/AV:N/AC:H/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:N/SA:N/E:A/S:N/AU:Y</code></p>
+    <p class="note">Résultat : CVSS-BT : 6.0 – Moyenne (MacroVecteur : 111200)</p>
+    <p><button id="exemple" type="button">Charger l'exemple</button></p>
+  </details>
 </main>
-<footer>Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
+<footer><a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
 <script>
 // Copyright FIRST, Red Hat, and contributors
 // SPDX-License-Identifier: BSD-2-Clause
@@ -866,25 +874,26 @@ const BASE = [
   ["PR","Privilèges requis","Droits nécessaires avant l'attaque.",VAL.PR],
   ["UI","Interaction utilisateur","Participation d'un utilisateur autre que l'attaquant.",VAL.UI]
 ];
-const VULN = [["VC","Confidentialité","Perte de confidentialité du système vulnérable.",HLN],["VI","Intégrité","Perte d'intégrité du système vulnérable.",HLN],["VA","Disponibilité","Perte de disponibilité du système vulnérable.",HLN]];
+const VULN = [["VC","Confidentialité","Consultation ou exfiltration de données du serveur.",HLN],["VI","Intégrité","Impact sur la modification ou la suppression des données.",HLN],["VA","Disponibilité","Selon l'importance de l'interruption de service.",HLN]];
 const SUB = [["SC","Confidentialité","Perte de confidentialité sur les autres systèmes.",HLN],["SI","Intégrité","Perte d'intégrité sur les autres systèmes.",HLN],["SA","Disponibilité","Perte de disponibilité sur les autres systèmes.",HLN]];
-const mod = (liste, extra) => liste.map(([c,n,a,v]) => ["M"+c, n+" (modifié)", a, {...X, ...v, ...(extra && extra[c])}]);
+const AIDE_MOD = {"AV": "Vecteur d'attaque (réseau, local, physique).", "AC": "Complexité nécessaire à l'exploitation.", "AT": "Conditions préalables à l'exploitation.", "PR": "Privilèges nécessaires à l'attaquant.", "UI": "Interaction nécessaire d'un utilisateur tiers.", "VC": "Impact sur la confidentialité des données.", "VI": "Impact sur l'intégrité des données.", "VA": "Impact sur la disponibilité du système.", "SC": "Impact sur la confidentialité des systèmes secondaires.", "SI": "Impact sur l'intégrité des systèmes secondaires.", "SA": "Impact sur la disponibilité des systèmes secondaires."};
+const mod = (liste, extra) => liste.map(([c,n,a,v]) => ["M"+c, n+" (modifié)", AIDE_MOD[c], {...X, ...v, ...(extra && extra[c])}]);
 const SECTIONS = [
   {titre:"Métriques de base", ouvert:true, groupes:[["Exploitabilité",BASE],["Impact sur le système vulnérable",VULN],["Impact sur les systèmes subséquents",SUB]]},
-  {titre:"Métrique de menace", groupes:[["Menace",[["E","Maturité de l'exploit","Non défini équivaut à « Attaqué » (cas le plus défavorable).",{...X,A:"Attaqué (A)",P:"Preuve de concept (P)",U:"Non signalé (U)"}]]]]},
+  {titre:"Métrique de menace", groupes:[["Menace",[["E","Maturité de l'exploit","Niveau de maturité et de disponibilité des méthodes d'exploitation. Non défini équivaut à « Attaqué » (cas le plus défavorable).",{...X,A:"Attaqué (A)",P:"Preuve de concept (P)",U:"Non signalé (U)"}]]]]},
   {titre:"Métriques environnementales", groupes:[
-    ["Exigences de sécurité",[["CR","Exigence de confidentialité","Non défini équivaut à Élevée.",EXIG],["IR","Exigence d'intégrité","Non défini équivaut à Élevée.",EXIG],["AR","Exigence de disponibilité","Non défini équivaut à Élevée.",EXIG]]],
+    ["Exigences de sécurité",[["CR","Exigence de confidentialité","Importance de la confidentialité des données. Non défini équivaut à Élevée.",EXIG],["IR","Exigence d'intégrité","Importance de l'intégrité des données. Non défini équivaut à Élevée.",EXIG],["AR","Exigence de disponibilité","Importance de la disponibilité du système et des services. Non défini équivaut à Élevée.",EXIG]]],
     ["Exploitabilité modifiée",mod(BASE)],
     ["Impact modifié : système vulnérable",mod(VULN)],
     ["Impact modifié : systèmes subséquents",mod(SUB,{SI:{S:"Sûreté des personnes (S)"},SA:{S:"Sûreté des personnes (S)"}})]
   ]},
   {titre:"Métriques supplémentaires (sans effet sur le score)", groupes:[["Contexte",[
-    ["S","Sûreté","Risque pour la sécurité des personnes.",{...X,N:"Négligeable (N)",P:"Présent (P)"}],
+    ["S","Sûreté","Risque physique ou matériel lié à l'exploitation de la vulnérabilité.",{...X,N:"Négligeable (N)",P:"Présent (P)"}],
     ["AU","Automatisable","L'attaque peut être automatisée à grande échelle.",{...X,N:"Non (N)",Y:"Oui (Y)"}],
-    ["R","Récupération","Capacité du système à se rétablir.",{...X,A:"Automatique (A)",U:"Par l'utilisateur (U)",I:"Irrécupérable (I)"}],
-    ["V","Densité de valeur","Ressources obtenues en une seule exploitation.",{...X,D:"Diffuse (D)",C:"Concentrée (C)"}],
-    ["RE","Effort de réponse","Effort nécessaire pour traiter la vulnérabilité.",{...X,L:"Faible (L)",M:"Modéré (M)",H:"Élevé (H)"}],
-    ["U","Urgence du fournisseur","Urgence indiquée par le fournisseur.",{...X,Clear:"Informative (Clear)",Green:"Réduite (Green)",Amber:"Modérée (Amber)",Red:"Maximale (Red)"}]
+    ["R","Récupération","Capacité du système à récupérer après l'exploitation de la vulnérabilité.",{...X,A:"Automatique (A)",U:"Par l'utilisateur (U)",I:"Irrécupérable (I)"}],
+    ["V","Densité de valeur","Zone atteinte par la vulnérabilité, concentration de données importantes.",{...X,D:"Diffuse (D)",C:"Concentrée (C)"}],
+    ["RE","Effort de réponse","Effort du fournisseur ou de l'équipe pour corriger ou traiter la vulnérabilité.",{...X,L:"Faible (L)",M:"Modéré (M)",H:"Élevé (H)"}],
+    ["U","Urgence du fournisseur","Niveau d'urgence attribué par le fournisseur.",{...X,Clear:"Informative (Clear)",Green:"Réduite (Green)",Amber:"Modérée (Amber)",Red:"Maximale (Red)"}]
   ]]]}
 ];
 const CODES = Object.keys(expectedMetricOrder);
@@ -961,6 +970,7 @@ for (const s of SECTIONS) {
   d.append(el("summary", s.titre));
   for (const [titre, metriques] of s.groupes) {
     d.append(el("h2", titre));
+    if (titre === "Impact sur les systèmes subséquents") d.append(el("p", "Systèmes secondaires : l'exploitation permet-elle de pivoter vers d'autres systèmes du réseau, ou de compromettre leur confidentialité, leur intégrité ou leur disponibilité ? Sinon : Aucun.", "note"));
     for (const [code, nom, aide, libelles] of metriques) {
       const bloc = el("div", "", "metrique");
       bloc.append(el("div", nom + " — " + code, "nom"), el("div", aide, "aide"));
@@ -994,6 +1004,7 @@ $("rapport").onclick = async () => {
   try { await navigator.clipboard.writeText(texte); $("message").textContent = "Score, vecteur et commentaire copiés."; }
   catch (e) { $("message").textContent = "Copie impossible dans ce navigateur."; }
 };
+$("exemple").onclick = () => { charger("CVSS:4.0/AV:N/AC:H/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:N/SA:N/E:A/S:N/AU:Y"); window.scrollTo(0, 0); };
 $("vecteur").onchange = e => charger(e.target.value);
 $("copier").onclick = async () => {
   try { await navigator.clipboard.writeText(vecteur()); $("message").textContent = "Vecteur copié."; }
