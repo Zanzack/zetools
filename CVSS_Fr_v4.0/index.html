@@ -95,12 +95,11 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
   <div id="formulaire"></div>
   <details>
     <summary>Détail de la vulnérabilité en cours</summary>
-    <p><button id="copier-detail" type="button">Copier le tableau</button></p>
     <table class="note" id="detail"></table>
     <p><button id="exemple" type="button">Charger un exemple</button></p>
   </details>
 </main>
-<footer>Version 19 du 31/12/2026 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
+<footer>Version 18 du 27/12/2026 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
 <script>
 // Copyright FIRST, Red Hat, and contributors
 // SPDX-License-Identifier: BSD-2-Clause
@@ -870,14 +869,14 @@ function macroVector(cvssSelected) {
 
 </script>
 <script>
-const HLN = {H:"Haut (H)", L:"Bas (L)", N:"Nul (N)"};
+const HLN = {H:"Élevé (H)", L:"Faible (L)", N:"Aucun (N)"};
 const X = {X:"Non défini (X)"};
-const EXIG = {...X, H:"Haute (H)", M:"Moyenne (M)", L:"Basse (L)"};
+const EXIG = {...X, H:"Élevée (H)", M:"Moyenne (M)", L:"Faible (L)"};
 const VAL = {
   AV:{N:"Réseau (N)",A:"Adjacent (A)",L:"Local (L)",P:"Physique (P)"},
-  AC:{L:"Basse (L)",H:"Haute (H)"},
+  AC:{L:"Faible (L)",H:"Élevée (H)"},
   AT:{N:"Aucune (N)",P:"Présentes (P)"},
-  PR:{N:"Nuls (N)",L:"Bas (L)",H:"Hauts (H)"},
+  PR:{N:"Aucun (N)",L:"Faibles (L)",H:"Élevés (H)"},
   UI:{N:"Aucune (N)",P:"Passive (P)",A:"Active (A)"}
 };
 // [code, nom, aide, libellés]
@@ -896,7 +895,7 @@ const SECTIONS = [
   {titre:"Métriques de base", ouvert:true, groupes:[["Exploitabilité",BASE],["Impact sur le système vulnérable",VULN],["Impact sur les systèmes subséquents",SUB]]},
   {titre:"Métrique de menace", groupes:[["Menace",[["E","Maturité de l'exploit","Niveau de maturité et de disponibilité des méthodes d'exploitation. Non défini équivaut à « Attaqué » (cas le plus défavorable).",{...X,A:"Attaqué (A)",P:"Preuve de concept (P)",U:"Non signalé (U)"}]]]]},
   {titre:"Métriques environnementales", complement:" (contexte du client : à remplir avec son aide)", groupes:[
-    ["Exigences de sécurité",[["CR","Exigence de confidentialité","Importance de la confidentialité des données. Non défini équivaut à Haute.",EXIG],["IR","Exigence d'intégrité","Importance de l'intégrité des données. Non défini équivaut à Haute.",EXIG],["AR","Exigence de disponibilité","Importance de la disponibilité du système et des services. Non défini équivaut à Haute.",EXIG]]],
+    ["Exigences de sécurité",[["CR","Exigence de confidentialité","Importance de la confidentialité des données. Non défini équivaut à Élevée.",EXIG],["IR","Exigence d'intégrité","Importance de l'intégrité des données. Non défini équivaut à Élevée.",EXIG],["AR","Exigence de disponibilité","Importance de la disponibilité du système et des services. Non défini équivaut à Élevée.",EXIG]]],
     ["Exploitabilité modifiée",mod(BASE)],
     ["Impact modifié : système vulnérable",mod(VULN)],
     ["Impact modifié : systèmes subséquents",mod(SUB,{SI:{S:"Sûreté des personnes (S)"},SA:{S:"Sûreté des personnes (S)"}})]
@@ -906,7 +905,7 @@ const SECTIONS = [
     ["AU","Automatisable","L'attaque peut être automatisée à grande échelle.",{...X,N:"Non (N)",Y:"Oui (Y)"}],
     ["R","Récupération","Capacité du système à récupérer après l'exploitation de la vulnérabilité.",{...X,A:"Automatique (A)",U:"Par l'utilisateur (U)",I:"Irrécupérable (I)"}],
     ["V","Densité de valeur","Zone atteinte par la vulnérabilité, concentration de données importantes.",{...X,D:"Diffuse (D)",C:"Concentrée (C)"}],
-    ["RE","Effort de réponse","Effort du fournisseur ou de l'équipe pour corriger ou traiter la vulnérabilité.",{...X,L:"Bas (L)",M:"Modéré (M)",H:"Haut (H)"}],
+    ["RE","Effort de réponse","Effort du fournisseur ou de l'équipe pour corriger ou traiter la vulnérabilité.",{...X,L:"Faible (L)",M:"Modéré (M)",H:"Élevé (H)"}],
     ["U","Urgence du fournisseur","Niveau d'urgence attribué par le fournisseur.",{...X,Clear:"Informative (Clear)",Green:"Réduite (Green)",Amber:"Modérée (Amber)",Red:"Maximale (Red)"}]
   ]]]}
 ];
@@ -950,8 +949,7 @@ function calculer(sel) {
 }
 
 const $ = id => document.getElementById(id);
-// [fond, texte]
-const COULEURS = {Nul:["#767171","#000"],Bas:["#00b050","#000"],Moyen:["#ffc000","#000"],Haut:["#c00000","#fff"],Critique:["#ff0000","#000"]};
+const COULEURS = {Nul:["#767171","#000"],Bas:["#00b050","#000"],Moyen:["#ffc000","#000"],Haut:["#c00000","#fff"],Critique:["#ff0000","#000"]}; // [fond, texte]
 
 function detail(mv) {
   const metriques = SECTIONS.flatMap(s => s.groupes.flatMap(([groupe, liste]) => liste.map(m => [groupe, ...m])));
@@ -979,7 +977,7 @@ function detail(mv) {
     ajouter(code + " – " + nom + contexte, v === "?" ? "À préciser" : libelles[v], v === "?" ? null : code + ":" + v);
   }
   if (mv) ["Exploitabilité", "Complexité", "Impact système vulnérable", "Impact systèmes subséquents", "Exploitation", "Exigences de sécurité"]
-    .forEach((nom, i) => ajouter("MacroVecteur – " + nom, ["Niveau haut", "Niveau moyen", "Niveau bas", "Nul"][mv[i]]));
+    .forEach((nom, i) => ajouter("MacroVecteur – " + nom, ["Niveau élevé", "Niveau moyen", "Niveau faible", "Aucun"][mv[i]]));
 }
 
 function afficher() {
@@ -1022,7 +1020,7 @@ function el(tag, texte, classe) {
   return e;
 }
 
-const DEFS = {"AV": {"N": "À distance, y compris depuis Internet.", "A": "Réseau voisin : Wi-Fi, Bluetooth, sous-réseau, VPN.", "L": "Console, SSH, ou fichier piégé ouvert par un utilisateur.", "P": "Accès physique à la machine."}, "AC": {"L": "Rien à contourner.", "H": "Protection à contourner (ASLR, DEP) ou secret à obtenir."}, "AT": {"N": "Aucune condition particulière.", "P": "Condition requise (ex. situation de compétition)."}, "PR": {"N": "Sans authentification.", "L": "Compte utilisateur simple.", "H": "Compte administrateur ou équivalent."}, "UI": {"N": "Aucune.", "P": "Involontaire (ex. visiter une page).", "A": "Action volontaire ou contournement d'une alerte."}, "E": {"X": "Pas de renseignement fiable : traité comme Attaqué.", "A": "Attaques connues ou outils disponibles.", "P": "Preuve de concept publique seulement.", "U": "Aucune preuve de concept ni attaque connue."}, "CR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Haute).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "IR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Haute).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "AR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Haute).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "S": {"X": "Non évalué.", "N": "Négligeable (IEC 61508).", "P": "Blessures possibles ou pire (IEC 61508)."}, "AU": {"X": "Non évalué.", "N": "Pas entièrement automatisable.", "Y": "Automatisable (ex. ver)."}, "R": {"X": "Non évalué.", "A": "Rétablissement automatique.", "U": "Intervention manuelle requise.", "I": "Irrécupérable par l'utilisateur."}, "V": {"X": "Non évalué.", "D": "Peu de ressources (ex. client mail).", "C": "Beaucoup de ressources (ex. serveur mail)."}, "RE": {"X": "Non évalué.", "L": "Configuration ou contournement simple.", "M": "Mise à jour simple, peu d'impact.", "H": "Lourd, interruption planifiée."}, "U": {"X": "Non évalué.", "Clear": "Aucune urgence (information).", "Green": "Urgence réduite.", "Amber": "Urgence modérée.", "Red": "Urgence maximale."}, "VC": {"H": "Toutes les données, ou des données critiques, sont divulguées.", "L": "Accès partiel, sans conséquence grave.", "N": "Aucun impact."}, "VI": {"H": "Toutes les données, ou des données critiques, sont modifiables.", "L": "Modification limitée, sans conséquence grave.", "N": "Aucun impact."}, "VA": {"H": "Service indisponible, ou perte aux conséquences graves.", "L": "Service dégradé ou interrompu en partie.", "N": "Aucun impact."}, "SC": {"H": "Toutes les données, ou des données critiques, sont divulguées.", "L": "Accès partiel, sans conséquence grave.", "N": "Aucun impact."}, "SI": {"H": "Toutes les données, ou des données critiques, sont modifiables.", "L": "Modification limitée, sans conséquence grave.", "N": "Aucun impact."}, "SA": {"H": "Service indisponible, ou perte aux conséquences graves.", "L": "Service dégradé ou interrompu en partie.", "N": "Aucun impact."}};
+const DEFS = {"AV": {"N": "À distance, y compris depuis Internet.", "A": "Réseau voisin : Wi-Fi, Bluetooth, sous-réseau, VPN.", "L": "Console, SSH, ou fichier piégé ouvert par un utilisateur.", "P": "Accès physique à la machine."}, "AC": {"L": "Rien à contourner.", "H": "Protection à contourner (ASLR, DEP) ou secret à obtenir."}, "AT": {"N": "Aucune condition particulière.", "P": "Condition requise (ex. situation de compétition)."}, "PR": {"N": "Sans authentification.", "L": "Compte utilisateur simple.", "H": "Compte administrateur ou équivalent."}, "UI": {"N": "Aucune.", "P": "Involontaire (ex. visiter une page).", "A": "Action volontaire ou contournement d'une alerte."}, "E": {"X": "Pas de renseignement fiable : traité comme Attaqué.", "A": "Attaques connues ou outils disponibles.", "P": "Preuve de concept publique seulement.", "U": "Aucune preuve de concept ni attaque connue."}, "CR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Élevée).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "IR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Élevée).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "AR": {"X": "Information insuffisante : sans effet sur le score (équivaut à Élevée).", "H": "Perte catastrophique.", "M": "Perte grave.", "L": "Perte limitée."}, "S": {"X": "Non évalué.", "N": "Négligeable (IEC 61508).", "P": "Blessures possibles ou pire (IEC 61508)."}, "AU": {"X": "Non évalué.", "N": "Pas entièrement automatisable.", "Y": "Automatisable (ex. ver)."}, "R": {"X": "Non évalué.", "A": "Rétablissement automatique.", "U": "Intervention manuelle requise.", "I": "Irrécupérable par l'utilisateur."}, "V": {"X": "Non évalué.", "D": "Peu de ressources (ex. client mail).", "C": "Beaucoup de ressources (ex. serveur mail)."}, "RE": {"X": "Non évalué.", "L": "Configuration ou contournement simple.", "M": "Mise à jour simple, peu d'impact.", "H": "Lourd, interruption planifiée."}, "U": {"X": "Non évalué.", "Clear": "Aucune urgence (information).", "Green": "Urgence réduite.", "Amber": "Urgence modérée.", "Red": "Urgence maximale."}, "VC": {"H": "Toutes les données, ou des données critiques, sont divulguées.", "L": "Accès partiel, sans conséquence grave.", "N": "Aucun impact."}, "VI": {"H": "Toutes les données, ou des données critiques, sont modifiables.", "L": "Modification limitée, sans conséquence grave.", "N": "Aucun impact."}, "VA": {"H": "Service indisponible, ou perte aux conséquences graves.", "L": "Service dégradé ou interrompu en partie.", "N": "Aucun impact."}, "SC": {"H": "Toutes les données, ou des données critiques, sont divulguées.", "L": "Accès partiel, sans conséquence grave.", "N": "Aucun impact."}, "SI": {"H": "Toutes les données, ou des données critiques, sont modifiables.", "L": "Modification limitée, sans conséquence grave.", "N": "Aucun impact."}, "SA": {"H": "Service indisponible, ou perte aux conséquences graves.", "L": "Service dégradé ou interrompu en partie.", "N": "Aucun impact."}};
 function definition(code, v) {
   if (v === "?") return "Point pas encore examiné.";
   if (code === "MSI" && v === "S") return "Intégrité : risque de blessure grave ou pire.";
@@ -1087,25 +1085,6 @@ $("rapport").onclick = async () => {
   const texte = [$("score").textContent, vecteur(), $("commentaire").value.trim()].filter(Boolean).join("\n");
   try { await navigator.clipboard.writeText(texte); $("message").textContent = "Score, vecteur et description copiés."; }
   catch (e) { $("message").textContent = "Copie impossible dans ce navigateur."; }
-};
-// Copie le tableau avec les preuves saisies : tableau mis en forme (Word, e-mail) et texte tabulé (Excel)
-$("copier-detail").onclick = () => {
-  const lignes = [...$("detail").rows].map(l => [...l.cells].map(c => {
-    const t = c.querySelector("textarea");
-    return (t ? t.value : c.textContent).trim();
-  }));
-  const echapper = v => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-  const html = '<table border="1" style="border-collapse:collapse">' + lignes.map((l, i) => {
-    const balise = i ? "td" : "th";
-    return "<tr>" + l.map(v => `<${balise} style="border:1px solid #000;padding:4px 8px;text-align:left;vertical-align:top">${echapper(v)}</${balise}>`).join("") + "</tr>";
-  }).join("") + "</table>";
-  const texte = lignes.map(l => l.map(v => v.replace(/\s+/g, " ")).join("\t")).join("\n");
-  let fait = false;
-  const copie = e => { e.clipboardData.setData("text/html", html); e.clipboardData.setData("text/plain", texte); e.preventDefault(); fait = true; };
-  document.addEventListener("copy", copie);
-  document.execCommand("copy");
-  document.removeEventListener("copy", copie);
-  $("message").textContent = fait ? "Tableau copié." : "Copie impossible dans ce navigateur.";
 };
 $("exemple").onclick = () => { charger("CVSS:4.0/AV:N/AC:H/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:N/SA:N/E:A/S:N/AU:Y"); window.scrollTo(0, 0); };
 $("vecteur").onchange = e => charger(e.target.value);
