@@ -99,7 +99,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
     <p><button id="exemple" type="button">Démo</button></p>
   </details>
 </main>
-<footer>Version 23 du 02/01/2027 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
+<footer>Version 24 du 02/01/2027 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
 <script>
 // Copyright FIRST, Red Hat, and contributors
 // SPDX-License-Identifier: BSD-2-Clause
@@ -1082,8 +1082,19 @@ $("raz").onclick = () => {
 };
 $("rapport").onclick = async () => {
   if (incomplet()) return;
-  const texte = [$("score").textContent, vecteur(), $("commentaire").value.trim(), "Calculateur : " + location.href.split("#")[0] + "#e=" + etat()].filter(Boolean).join("\n");
-  try { await navigator.clipboard.writeText(texte); $("message").textContent = "Score, vecteur et description copiés."; }
+  const lien = location.href.split("#")[0] + "#e=" + etat();
+  const description = $("commentaire").value.trim();
+  const texte = [$("score").textContent, vecteur(), description, "Calculateur : " + lien].filter(Boolean).join("\n");
+  // version mise en forme (Word, Outlook) : le vecteur est le texte cliquable, l'adresse longue reste cachée
+  const echapper = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;").replace(/\n/g, "<br>");
+  const html = [echapper($("score").textContent), '<a href="' + echapper(lien) + '">' + echapper(vecteur()) + "</a>", echapper(description)].filter(Boolean).join("<br>");
+  try {
+    if (window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({
+      "text/plain": new Blob([texte], {type: "text/plain"}),
+      "text/html": new Blob([html], {type: "text/html"})
+    })]);
+    else await navigator.clipboard.writeText(texte);
+    $("message").textContent = "Score, vecteur et description copiés."; }
   catch (e) { $("message").textContent = "Copie impossible dans ce navigateur."; }
 };
 // état complet de la page (choix, description, preuves) encodé dans le lien
