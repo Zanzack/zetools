@@ -76,7 +76,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
 <body>
 <header>
   <a href="../index.html">← ZeTools</a>
-  <h1>Calculateur <span class="init">C</span>ommon <span class="init">V</span>ulnerability <span class="init">S</span>coring <span class="init">S</span>ystem (CVSS) v4.0</h1>
+  <h1>Calculateur&nbsp; <span class="init">C</span>ommon <span class="init">V</span>ulnerability <span class="init">S</span>coring <span class="init">S</span>ystem (CVSS) v4.0</h1>
   <div class="ligne">
     <span id="score" aria-live="polite"></span>
     <input id="vecteur" autocomplete="off" aria-label="Vecteur CVSS" spellcheck="false">
@@ -96,10 +96,10 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
   <details>
     <summary>Détail de la vulnérabilité en cours</summary>
     <table class="note" id="detail"></table>
-    <p><button id="exemple" type="button">Charger un exemple</button></p>
+    <p><button id="exemple" type="button">Démo</button></p>
   </details>
 </main>
-<footer>Version 18 du 27/12/2026 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
+<footer>Version 21 du 02/01/2027 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
 <script>
 // Copyright FIRST, Red Hat, and contributors
 // SPDX-License-Identifier: BSD-2-Clause
@@ -1082,7 +1082,7 @@ $("raz").onclick = () => {
 };
 $("rapport").onclick = async () => {
   if (incomplet()) return;
-  const texte = [$("score").textContent, vecteur(), $("commentaire").value.trim()].filter(Boolean).join("\n");
+  const texte = [$("score").textContent, vecteur(), $("commentaire").value.trim(), "Calculateur : " + location.href.split("#")[0]].filter(Boolean).join("\n");
   try { await navigator.clipboard.writeText(texte); $("message").textContent = "Score, vecteur et description copiés."; }
   catch (e) { $("message").textContent = "Copie impossible dans ce navigateur."; }
 };
