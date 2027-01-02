@@ -99,7 +99,7 @@ footer{font-size:.75rem;color:var(--discret);text-align:center;padding:.4rem}
     <p><button id="exemple" type="button">Démo</button></p>
   </details>
 </main>
-<footer>Version 21 du 02/01/2027 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
+<footer>Version 23 du 02/01/2027 · <a href="https://www.first.org/cvss/calculator/4.0">Calculateur officiel FIRST</a> · Spécification : <a href="https://www.first.org/cvss/v4.0/specification-document">first.org/cvss/v4.0</a>. CVSS est la propriété de FIRST.Org, Inc.</footer>
 <script>
 // Copyright FIRST, Red Hat, and contributors
 // SPDX-License-Identifier: BSD-2-Clause
@@ -1082,10 +1082,33 @@ $("raz").onclick = () => {
 };
 $("rapport").onclick = async () => {
   if (incomplet()) return;
-  const texte = [$("score").textContent, vecteur(), $("commentaire").value.trim(), "Calculateur : " + location.href.split("#")[0]].filter(Boolean).join("\n");
+  const texte = [$("score").textContent, vecteur(), $("commentaire").value.trim(), "Calculateur : " + location.href.split("#")[0] + "#e=" + etat()].filter(Boolean).join("\n");
   try { await navigator.clipboard.writeText(texte); $("message").textContent = "Score, vecteur et description copiés."; }
   catch (e) { $("message").textContent = "Copie impossible dans ce navigateur."; }
 };
+// état complet de la page (choix, description, preuves) encodé dans le lien
+const etat = () => {
+  const donnees = {v: Object.fromEntries(CODES.filter(c => choix[c] !== "?").map(c => [c, choix[c]])), c: $("commentaire").value, p: preuves};
+  const octets = new TextEncoder().encode(JSON.stringify(donnees));
+  return btoa(Array.from(octets, o => String.fromCharCode(o)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+function restaurer(code) {
+  try {
+    const octets = Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), x => x.charCodeAt(0));
+    const d = JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(octets));
+    const valeurs = Object.entries(d.v);
+    if (!valeurs.every(([c, v]) => CODES.includes(c) && expectedMetricOrder[c].includes(v))) throw new Error();
+    raz();
+    Object.assign(choix, d.v);
+    Object.entries(d.p || {}).forEach(([k, t]) => { if (typeof t === "string") preuves[k] = t; });
+    $("commentaire").value = typeof d.c === "string" ? d.c : "";
+    afficher();
+    if ($("commentaire").value) $("commentaire").closest("details").open = true;
+    if (Object.values(preuves).some(Boolean)) $("detail").closest("details").open = true;
+  } catch (e) {
+    $("message").textContent = "Lien invalide ou tronqué.";
+  }
+}
 $("exemple").onclick = () => { charger("CVSS:4.0/AV:N/AC:H/AT:N/PR:L/UI:N/VC:N/VI:H/VA:L/SC:N/SI:N/SA:N/E:A/S:N/AU:Y"); window.scrollTo(0, 0); };
 $("vecteur").onchange = e => charger(e.target.value);
 const incomplet = () => {
@@ -1100,9 +1123,16 @@ $("copier").onclick = async () => {
 };
 
 raz();
-// ouverture toujours vierge : un ancien vecteur resté dans l'adresse est retiré
-if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 afficher();
+// lien partagé : le vecteur de l'adresse est chargé puis retiré (un rechargement redonne une page vierge)
+const ouvrirLien = () => {
+  if (!location.hash) return;
+  if (location.hash.startsWith("#e=")) restaurer(location.hash.slice(3));
+  else charger(location.hash);
+  history.replaceState(null, "", location.pathname + location.search);
+};
+window.addEventListener("hashchange", ouvrirLien);
+ouvrirLien();
 
 </script>
 </body>
